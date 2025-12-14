@@ -17,28 +17,21 @@ local serve_any_static = static.serve_dir("static", {
 
 local serve_spa_index = static.serve_path("static/index.html", {
   precompressed = true,
-  cache_seconds = 60, -- обычно index лучше кэшировать меньше
+  cache_seconds = 60,
 })
 
 function app:handle_404()
-  -- не ломаем API/POST и т.п.
   if self.req.cmd_mth ~= "GET" then return { status = 404, "Not Found" } end
 
   local path = (self.req.parsed_url and self.req.parsed_url.path) or "/"
-  -- если хочешь исключить API:
-  -- if path:match("^/api/") then return { status = 404, "Not Found" } end
-
-  -- 1) пробуем отдать реальный файл (например /assets/app.js)
   self.params = self.params or {}
-  self.params.splat = path:gsub("^/", "") -- важно: без ведущего /
+  self.params.splat = path:gsub("^/", "")
 
   if self.params.splat ~= "" then
     local res = serve_any_static(self)
-    -- если файл найден — вернём его
     if res and res.status ~= 404 then return res end
   end
 
-  -- 2) иначе SPA fallback
   return serve_spa_index(self)
 end
 
@@ -47,7 +40,6 @@ app:get("index", "/", function(self) return serve_spa_index(self) end)
 app:get("login", "/login", "login")
 app:post("request", "/request", "send_request")
 
--- Protected routes (требуют аутентификации)
 app:get("profile", "/profile", auth.require_auth(true)) -- actions.profile
 app:get("requests", "/requests", auth.require_auth("requests")) -- actions.dashboard
 

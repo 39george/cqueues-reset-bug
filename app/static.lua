@@ -1,4 +1,3 @@
--- static.lua
 local ok_mimetypes, mimetypes = pcall(require, "mimetypes")
 local ok_lfs, lfs = pcall(require, "lfs")
 local log = require("app.logger")
@@ -28,11 +27,9 @@ end
 
 local function sanitize(rel)
   rel = (rel or ""):gsub("\\", "/")
-  rel = rel:gsub("^/+", "") -- убираем ведущие /
-  rel = rel:gsub("%z", "") -- no NUL byte
-  if rel:find("%.%.", 1, true) then -- простая защита от traversal
-    return nil
-  end
+  rel = rel:gsub("^/+", "")
+  rel = rel:gsub("%z", "")
+  if rel:find("%.%.", 1, true) then return nil end
   return rel
 end
 
@@ -50,12 +47,11 @@ end
 
 local function stat(path)
   if not ok_lfs then return nil end
-  return lfs.attributes(path) -- size, modification, mode, etc
+  return lfs.attributes(path)
 end
 
 local function make_etag(st)
   if not st or not st.size or not st.modification then return nil end
-  -- слабый ETag: размер + mtime
   return string.format('W/"%x-%x"', st.size, st.modification)
 end
 
@@ -130,7 +126,6 @@ local function serve_dir(root, opts)
 
     if rel == "" or rel:sub(-1) == "/" then rel = rel .. index end
 
-    -- по желанию можно запретить dotfiles
     if opts.forbid_dotfiles ~= false and rel:match("/%.") then
       return { status = 404, layout = false }
     end
@@ -140,6 +135,6 @@ local function serve_dir(root, opts)
 end
 
 return {
-  serve_path = serve_path, -- конкретный файл
-  serve_dir = serve_dir, -- директория как /static/*
+  serve_path = serve_path,
+  serve_dir = serve_dir,
 }
