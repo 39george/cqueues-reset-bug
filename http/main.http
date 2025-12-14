@@ -1,0 +1,24 @@
+# @name Login
+GET {{HOST}}/login?password={{PASSWORD}}&username={{USERNAME}} HTTP/1.1
+
+###
+
+# @attach-cookie-jar 
+# @name Profile
+GET {{HOST}}/profile HTTP/1.1
+
+###
+
+# @name SendRequest
+POST {{HOST}}/request HTTP/1.1
+
+{
+    "text": "Hello world",
+    "name": "Some guy",
+    "phone_number": "some number"
+}
+
+###
+
+# @name ListRequests
+GET {{HOST}}/requests HTTP/1.1
